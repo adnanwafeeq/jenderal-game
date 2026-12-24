@@ -1,0 +1,13 @@
+# Konfigurasi deploy untuk Render (https://render.com/docs/blueprint-spec)
+services:
+  - type: web
+    name: jenderal
+    runtime: node
+    plan: free
+    region: singapore
+    buildCommand: node --version
+    startCommand: node server.js
+    healthCheckPath: /
+    envVars:
+      - key: ONLINE
+        value: "1"

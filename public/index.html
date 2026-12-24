@@ -1,0 +1,133 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#0b1626">
+<title>Jenderal</title>
+<link rel="icon" href="icon.svg">
+<link rel="stylesheet" href="style.css">
+</head>
+<body data-screen="home">
+<div id="world">
+  <canvas id="bg"></canvas>
+  <div id="table" class="only-play">
+    <div id="seats"></div>
+    <div id="pile"></div>
+    <div id="suitcall" hidden></div>
+  </div>
+</div>
+
+<main id="home" class="screen">
+  <h1 class="logo"></h1>
+  <p class="tag">Habiskan kartumu. Jaga Jokermu.</p>
+  <form id="enlist" class="panel">
+    <label for="name">Nama</label>
+    <input id="name" maxlength="14" autocomplete="nickname" placeholder="Nama di meja" required>
+    <span class="lbl" id="avl">Potret</span>
+    <div id="avatars" role="radiogroup" aria-labelledby="avl"></div>
+    <button class="btn main" id="create">Buat meja baru</button>
+    <div id="open">
+      <label for="codein">Punya kode meja?</label>
+      <div class="iprow"><input id="codein" maxlength="5" autocomplete="off" autocapitalize="characters" spellcheck="false" placeholder="Kode"><button type="button" class="btn" id="codego">Gabung</button></div>
+      <span class="lbl" id="openlbl">Meja di jaringan ini</span>
+      <div id="rooms"></div>
+      <button type="button" class="btn ghost" id="opennet" data-act="net">Gabung ke komputer teman</button>
+    </div>
+  </form>
+</main>
+
+<main id="lobby" class="screen">
+  <div class="logo small"></div>
+  <div class="lob">
+    <section class="panel" id="roster">
+      <h2>Meja <b id="code"></b></h2>
+      <ol id="lseats"></ol>
+      <div id="opts"><span class="lbl">Jumlah pemain</span><div class="seg six" id="size"></div><span class="lbl">Waktu per giliran</span><div class="seg" id="timer"></div><span class="lbl">Siapa yang bisa masuk</span><div class="seg two" id="access"></div></div>
+      <div class="row" id="running" hidden><button class="btn main" id="back">Kembali bermain</button><button class="btn ghost" id="stop">Akhiri ronde</button></div>
+      <button class="btn main" id="start">Bagikan kartu</button>
+      <p id="lwait" class="note"></p>
+    </section>
+    <section class="panel" id="invite">
+      <h2>Ajak pemain</h2>
+      <div id="qr"></div>
+      <p id="how">Pindai, atau ketik alamat ini di browser perangkat lain pada Wi-Fi yang sama:</p>
+      <p id="url"></p>
+      <p id="alt" class="note"></p>
+      <button class="btn main" id="share" hidden>Kirim tautan</button>
+      <button class="btn ghost" id="helpnet" data-act="net">Teman tidak bisa masuk?</button>
+    </section>
+  </div>
+  <button class="btn ghost" data-act="leave">Tinggalkan meja</button>
+</main>
+
+<div id="hud" class="only-play">
+  <div id="me"></div>
+  <div id="dock">
+    <p id="status" role="status"></p>
+    <div id="acts">
+      <button class="btn" id="pass">Pass</button>
+      <button class="btn main" id="play">Turunkan</button>
+      <button class="btn catch" id="catch" hidden>Tangkap Joker!</button>
+      <button class="btn ghost" id="hint">Saran</button>
+      <button class="btn ghost" id="sort">Urut angka</button>
+    </div>
+  </div>
+  <div id="hand" aria-label="Kartu di tanganmu"></div>
+</div>
+
+<canvas id="fx"></canvas>
+<div id="fly"></div>
+<div id="banner" aria-live="polite"></div>
+
+<div id="tools">
+  <button data-act="emote" class="tool only-play" aria-label="Kirim seruan" title="Seruan"><svg viewBox="0 0 24 24"><path d="M3 4h18v12H11l-5 5v-5H3z"/></svg></button>
+  <button data-act="help" class="tool helpt" aria-label="Cara main" title="Cara main"><svg viewBox="0 0 24 24"><path d="M8 9a4 4 0 1 1 5.500 3.700c-1 .5-1.500 1-1.500 2.300M12 18.500v1.500"/></svg></button>
+  <button data-act="settings" class="tool" aria-label="Pengaturan" title="Pengaturan"><svg viewBox="0 0 24 24"><path d="M4 7h9M17 7h3M4 17h3M11 17h9M13 4v6M7 14v6"/></svg></button>
+  <button data-act="exit" class="tool only-play" id="exit" aria-label="Kembali ke lobi" title="Kembali ke lobi"><svg viewBox="0 0 24 24"><path d="M13 4H5v16h8M10 12h10M16 8l4 4-4 4"/></svg></button>
+</div>
+<div id="emotes" class="panel" hidden></div>
+
+<div id="result" hidden>
+  <h2 id="rtitle"></h2>
+  <ol id="podium"></ol>
+  <ol id="rest"></ol>
+  <div class="row"><button class="btn main" id="again">Main lagi</button><button class="btn" id="tolobby">Kembali ke lobi</button></div>
+  <p id="rwait" class="note"></p>
+</div>
+
+<dialog id="dset" class="panel">
+  <h2>Pengaturan</h2>
+  <label>Musik <input type="range" id="vm" min="0" max="1" step=".05"></label>
+  <label>Efek suara <input type="range" id="vs" min="0" max="1" step=".05"></label>
+  <label class="ck"><input type="checkbox" id="fxlow"> Kurangi efek (tanpa getar dan kilat, lebih ringan)</label>
+  <label class="ck"><input type="checkbox" id="autop"> Pass otomatis bila tidak ada kartu yang bisa turun</label>
+  <div class="row"><button class="btn main" data-close>Tutup</button><button class="btn ghost" data-act="help">Cara main</button></div>
+</dialog>
+<dialog id="dexit" class="panel">
+  <h2>Kembali ke lobi?</h2>
+  <p id="exitmsg"></p>
+  <div class="row"><button class="btn main" data-close autofocus>Lanjut main</button><button class="btn out" data-act="golobby">Ke lobi</button><button class="btn ghost" id="stopall" data-act="stop">Akhiri ronde untuk semua</button></div>
+</dialog>
+<dialog id="dhelp" class="panel">
+  <h2 tabindex="-1" autofocus style="outline:0">Cara main</h2>
+  <div id="helpbody"></div>
+  <button class="btn main" data-close>Mengerti</button>
+</dialog>
+<dialog id="dnet" class="panel">
+  <h2 tabindex="-1" autofocus style="outline:0">Main di jaringan yang sama</h2>
+  <p id="netme"></p>
+  <form id="joinip">
+    <label for="ip">Alamat komputer tuan rumah</label>
+    <div class="iprow"><input id="ip" inputmode="url" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="192.168.1.10:3030"><button class="btn main" id="gojoin">Sambungkan</button></div>
+    <p id="ipmsg" role="status"></p>
+  </form>
+  <div id="netbody"></div>
+  <button class="btn main" data-close>Tutup</button>
+</dialog>
+<div id="toast" role="alert"></div>
+<div id="lost" hidden><p>Sambungan ke meja terputus. Menyambung lagi…</p></div>
+
+<script src="rules.js"></script><script src="qr.js"></script><script src="art.js"></script><script src="audio.js"></script><script src="fx.js"></script><script src="main.js"></script>
+</body>
+</html>
