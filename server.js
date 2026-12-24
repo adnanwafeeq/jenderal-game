@@ -10,12 +10,18 @@ let port = +process.env.PORT || 3030;
 const ONLINE = process.env.ONLINE === '1' || process.env.RENDER === 'true';
 const MAX_CLIENTS = 400, GRACE = ONLINE ? 300000 : 60000;
 
+// Di server online semua berkas dimuat sekali ke memori, supaya tidak bergantung pada disk yang lambat
+const files = new Map();
+if (ONLINE) for (const n of fs.readdirSync(PUB)) files.set(path.join(PUB, n), fs.readFileSync(path.join(PUB, n)));
+const load = (f, cb) => (files.has(f) ? cb(null, files.get(f)) : fs.readFile(f, cb));
+
 const server = http.createServer((req, res) => {
   let p;
-  try { p = decodeURIComponent(req.url.split('?')[0]); } catch { res.writeHead(400).end(); return; }
+  try { p = decodeURIComponent(req.url.replace(/^https?:\/\/[^/]*/i, '').split('?')[0]) || '/'; } catch { res.writeHead(400).end(); return; }
+  if (p === '/healthz') { res.writeHead(200, { 'Content-Type': 'text/plain' }).end('ok'); return; }
   const f = path.join(PUB, p === '/' ? 'index.html' : p);
   if (!f.startsWith(PUB + path.sep) || !MIME[path.extname(f)]) { res.writeHead(404).end(); return; }
-  fs.readFile(f, (e, d) => e ? res.writeHead(404).end() : res.writeHead(200, { 'Content-Type': MIME[path.extname(f)], 'Cache-Control': 'no-cache', 'X-Content-Type-Options': 'nosniff', 'X-Frame-Options': 'DENY', 'Referrer-Policy': 'no-referrer' }).end(d));
+  load(f, (e, d) => e ? res.writeHead(404).end() : res.writeHead(200, { 'Content-Type': MIME[path.extname(f)], 'Cache-Control': 'no-cache', 'X-Content-Type-Options': 'nosniff', 'X-Frame-Options': 'DENY', 'Referrer-Policy': 'no-referrer' }).end(d));
 });
 
 function lanAddresses() {

@@ -1,5 +1,6 @@
 // Server WebSocket kecil (RFC 6455) supaya game tidak butuh "npm install".
 const crypto = require('crypto');
+const { ServerResponse } = require('http');
 const { EventEmitter } = require('events');
 const MAX = 16 * 1024;
 
@@ -46,6 +47,13 @@ class Socket extends EventEmitter {
 function attach(server, onConnect) {
   const all = new Set();
   server.on('upgrade', (req, s) => {
+    s.on('error', () => {});
+    // Proxy atau pemeriksa kesehatan bisa menawarkan protokol lain (misalnya h2c): jawab sebagai HTTP biasa
+    if (!/^websocket$/i.test(req.headers.upgrade || '')) {
+      const res = new ServerResponse(req);
+      res.shouldKeepAlive = false; res.assignSocket(s); res.on('finish', () => s.end());
+      return server.emit('request', req, res);
+    }
     const key = req.headers['sec-websocket-key'];
     let same = false;
     try { same = new URL(req.headers.origin).host === req.headers.host; } catch {}

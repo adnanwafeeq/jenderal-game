@@ -7,7 +7,9 @@ services:
     region: singapore
     buildCommand: node --version
     startCommand: node server.js
-    healthCheckPath: /
+    healthCheckPath: /healthz
     envVars:
       - key: ONLINE
         value: "1"
+      - key: NODE_VERSION
+        value: "22.23.4"
